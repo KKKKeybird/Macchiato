@@ -14,6 +14,7 @@ let package = Package(
             path: "Macchiato",
             exclude: [
                 "Assets.xcassets",
+                "BatteryMonitor.swift",
                 "Info.plist",
                 "MacchiatoApp.swift",
                 "MenuView.swift",
