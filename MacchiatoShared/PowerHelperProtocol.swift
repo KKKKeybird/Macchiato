@@ -4,7 +4,7 @@ import Security
 enum PowerHelperConstants {
     static let appBundleIdentifier = "app.macchiato.Macchiato"
     static let helperBundleIdentifier = "app.macchiato.Macchiato.PowerHelper"
-    static let machServiceName = "app.macchiato.Macchiato.PowerHelper"
+    static let machServiceName = "app.macchiato.Macchiato.PowerHelper.v2"
     static let launchDaemonPlistName = "\(machServiceName).plist"
 
     static var appCodeSigningRequirement: String {

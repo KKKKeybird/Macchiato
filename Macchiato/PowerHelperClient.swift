@@ -25,8 +25,7 @@ final class PowerHelperClient {
     }
 
     func checkRegisteredHelper() async throws -> Bool {
-        guard service.status == .enabled else { return false }
-        return try await isSleepDisabled()
+        try await isSleepDisabled()
     }
 
     func openHelperApprovalSettings() {
