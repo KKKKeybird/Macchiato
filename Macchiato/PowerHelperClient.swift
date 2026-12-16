@@ -24,6 +24,11 @@ final class PowerHelperClient {
         }
     }
 
+    func checkRegisteredHelper() async throws -> Bool {
+        guard service.status == .enabled else { return false }
+        return try await isSleepDisabled()
+    }
+
     func openHelperApprovalSettings() {
         SMAppService.openSystemSettingsLoginItems()
     }
@@ -102,6 +107,17 @@ final class PowerHelperClient {
     }
 
     private func shouldRefreshRegistration(after error: Error) -> Bool {
+        // After an in-place upgrade, launchd may still be running the old helper.
+        // A rejected XPC peer can fail immediately, before the timeout path runs.
+        if let error = error as? CocoaError {
+            switch error.code {
+            case .xpcConnectionInvalid, .xpcConnectionInterrupted, .init(rawValue: 4102):
+                // Foundation's NSXPCConnectionCodeSigningRequirementFailure has no Swift constant.
+                return true
+            default:
+                return false
+            }
+        }
         guard let helperError = error as? PowerHelperClientError else {
             return false
         }

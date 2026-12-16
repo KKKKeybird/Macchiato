@@ -50,6 +50,18 @@ final class PowerManager {
     func startMonitoring() {
         batteryMonitor.start()
         Notifier.requestAuthorization()
+
+        isChanging = true
+        Task {
+            defer { isChanging = false }
+            do {
+                if try await helper.checkRegisteredHelper() {
+                    lastError = "System sleep is already disabled. If this is left over from an older release, run sudo pmset -a disablesleep 0 in Terminal."
+                }
+            } catch {
+                lastError = error.localizedDescription
+            }
+        }
     }
 
     func enable() async {
