@@ -54,11 +54,13 @@ failWrite = false
 try restarted.recoverIfUnowned()
 precondition(!disabled && !FileManager.default.fileExists(atPath: marker.path))
 
-// A setting we did not write must survive startup, failure to acquire, and disconnect.
+// Startup alone leaves an unowned setting alone. Enabling Keep Awake adopts it.
 disabled = true
 try restarted.recoverIfUnowned()
-try expectFailure { try restarted.acquire(for: second) }
-try restarted.disconnect(second)
 precondition(disabled && !FileManager.default.fileExists(atPath: marker.path))
+try restarted.acquire(for: second)
+precondition(disabled && FileManager.default.fileExists(atPath: marker.path))
+try restarted.release(for: second)
+precondition(!disabled && !FileManager.default.fileExists(atPath: marker.path))
 
 print("Sleep override lifecycle checks passed.")

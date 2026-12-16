@@ -56,7 +56,7 @@ final class PowerManager {
             defer { isChanging = false }
             do {
                 if try await helper.checkRegisteredHelper() {
-                    lastError = "System sleep is already disabled. If this is left over from an older release, run sudo pmset -a disablesleep 0 in Terminal."
+                    lastError = "System sleep is already disabled. Turning Keep Awake on takes over this setting. Turning it off then restores sleep."
                 }
             } catch {
                 lastError = error.localizedDescription

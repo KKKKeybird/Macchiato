@@ -9,10 +9,10 @@
 	<key>BundleProgram</key>
 	<string>Contents/MacOS/app.macchiato.Macchiato.PowerHelper</string>
 	<key>Label</key>
-	<string>app.macchiato.Macchiato.PowerHelper.v2</string>
+	<string>app.macchiato.Macchiato.PowerHelper.v3</string>
 	<key>MachServices</key>
 	<dict>
-		<key>app.macchiato.Macchiato.PowerHelper.v2</key>
+		<key>app.macchiato.Macchiato.PowerHelper.v3</key>
 		<true/>
 	</dict>
 	<key>KeepAlive</key>

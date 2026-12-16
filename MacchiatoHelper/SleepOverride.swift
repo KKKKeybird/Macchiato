@@ -21,9 +21,9 @@ final class SleepOverride {
         }
 
         try recoverIfUnowned()
-        guard try !read() else { throw Failure.alreadyDisabled }
 
-        // Record ownership before changing a setting that survives the helper and a reboot.
+        // An explicit Keep Awake request adopts an existing sleep override as well.
+        // Record ownership before applying or adopting the persistent setting.
         try Data().write(to: marker, options: .atomic)
         try setAndVerify(true)
         owner = client
@@ -60,14 +60,12 @@ final class SleepOverride {
     }
 
     private enum Failure: LocalizedError {
-        case inUse, alreadyDisabled, verification
+        case inUse, verification
 
         var errorDescription: String? {
             switch self {
             case .inUse:
                 return "Keep Awake is already active in another Macchiato session."
-            case .alreadyDisabled:
-                return "System sleep was already disabled. Restore normal sleep in Terminal with sudo pmset -a disablesleep 0, then try again."
             case .verification:
                 return "Could not verify the system sleep setting."
             }
