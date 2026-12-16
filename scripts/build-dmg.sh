@@ -5,11 +5,11 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PROJECT="$ROOT_DIR/Macchiato.xcodeproj"
 SCHEME="Macchiato"
 CONFIGURATION="Release"
-BUILD_DIR="$ROOT_DIR/build"
+BUILD_DIR="${MACCHIATO_BUILD_DIR:-$ROOT_DIR/build}"
 RELEASE_DIR="$BUILD_DIR/$CONFIGURATION"
 APP_PATH="$RELEASE_DIR/Macchiato.app"
 HELPER_PATH="$APP_PATH/Contents/MacOS/app.macchiato.Macchiato.PowerHelper"
-DIST_DIR="$ROOT_DIR/dist"
+DIST_DIR="${MACCHIATO_DIST_DIR:-$ROOT_DIR/dist}"
 DMG_ROOT="$DIST_DIR/Macchiato-dmg-root"
 DMG_PATH="$DIST_DIR/Macchiato.dmg"
 VOLUME_NAME="Macchiato"
@@ -29,17 +29,29 @@ ensure_no_debug_entitlement() {
   fi
 }
 
+signing_args=()
+if [[ -n "${MACCHIATO_SIGNING_IDENTITY:-}" ]]; then
+  signing_args+=(CODE_SIGNING_ALLOWED=NO)
+fi
+
 echo "Building $SCHEME $CONFIGURATION..."
 xcodebuild \
   -project "$PROJECT" \
   -scheme "$SCHEME" \
   -configuration "$CONFIGURATION" \
   SYMROOT="$BUILD_DIR" \
-  "$@" \
+  "${signing_args[@]}" "$@" \
   build
 
 [[ -d "$APP_PATH" ]] || fail "missing app at $APP_PATH"
 [[ -x "$HELPER_PATH" ]] || fail "missing helper at $HELPER_PATH"
+
+if [[ -n "${MACCHIATO_SIGNING_IDENTITY:-}" ]]; then
+  echo "Signing the helper and app..."
+  codesign --force --sign "$MACCHIATO_SIGNING_IDENTITY" --options runtime --timestamp=none \
+    --identifier app.macchiato.Macchiato.PowerHelper "$HELPER_PATH"
+  codesign --force --sign "$MACCHIATO_SIGNING_IDENTITY" --options runtime --timestamp=none "$APP_PATH"
+fi
 
 echo "Verifying release signing shape..."
 codesign --verify --deep --strict --verbose=2 "$APP_PATH"

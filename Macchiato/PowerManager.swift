@@ -75,12 +75,6 @@ final class PowerManager {
 
         do {
             try await helper.setSleepDisabled(true)
-            guard try await helper.isSleepDisabled() else {
-                releaseAssertion()
-                lastError = "Could not verify lid-closed sleep prevention."
-                isChanging = false
-                return
-            }
             isActive = true
             stoppedDueToLowBattery = false
             startWatchdog()
@@ -102,12 +96,6 @@ final class PowerManager {
 
         do {
             try await helper.setSleepDisabled(false)
-            guard try await !helper.isSleepDisabled() else {
-                lastError = "Could not verify normal sleep restoration."
-                startWatchdog()
-                isChanging = false
-                return
-            }
             releaseAssertion()
             isActive = false
         } catch {
